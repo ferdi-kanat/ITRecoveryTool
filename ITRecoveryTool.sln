@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ITRecoveryTool.UI", "ITRecoveryTool.UI\ITRecoveryTool.UI.csproj", "{F55B994E-F63C-4999-9589-00AE7A844C22}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F55B994E-F63C-4999-9589-00AE7A844C22}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F55B994E-F63C-4999-9589-00AE7A844C22}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F55B994E-F63C-4999-9589-00AE7A844C22}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F55B994E-F63C-4999-9589-00AE7A844C22}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3D921BAC-B4D9-4A99-8E48-D29CA29458CE}
+	EndGlobalSection
+EndGlobal
