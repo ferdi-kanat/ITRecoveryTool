@@ -1,4 +1,4 @@
-using ITRecoveryTool.UI.Models;
+ï»¿using ITRecoveryTool.UI.Models;
 using System.Text;
 
 namespace ITRecoveryTool.UI.Helpers
@@ -51,7 +51,7 @@ namespace ITRecoveryTool.UI.Helpers
                 }
             }
 
-            logResult.AppendLine($"  Temizlik Özeti: {successCount} baþarýlý, {failCount} baþarýsýz, {skippedCount} atlandý");
+            logResult.AppendLine($"  Temizlik Ã–zeti: {successCount} baÅŸarÄ±lÄ±, {failCount} baÅŸarÄ±sÄ±z, {skippedCount} atlandÄ±");
         }
 
         /// <summary>
@@ -92,7 +92,7 @@ namespace ITRecoveryTool.UI.Helpers
                 }
                 else
                 {
-                    logResult.AppendLine($"  ? Bulunamadý: {config.Key}");
+                    logResult.AppendLine($"  ? BulunamadÄ±: {config.Key}");
                 }
             }
 

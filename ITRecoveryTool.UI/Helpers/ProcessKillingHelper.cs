@@ -1,4 +1,4 @@
-using ITRecoveryTool.UI.Models;
+ï»¿using ITRecoveryTool.UI.Models;
 using System.Text;
 
 namespace ITRecoveryTool.UI.Helpers
@@ -50,7 +50,7 @@ namespace ITRecoveryTool.UI.Helpers
             // Second attempt: Force kill if needed
             if (needsForceKill)
             {
-                logResult.AppendLine("  > Normal sonlandýrma baþarýsýz, zorla kapatýlýyor (taskkill /F)...");
+                logResult.AppendLine("  > Normal sonlandÄ±rma baÅŸarÄ±sÄ±z, zorla kapatÄ±lÄ±yor (taskkill /F)...");
 
                 foreach (string processName in processNames)
                 {
@@ -62,17 +62,17 @@ namespace ITRecoveryTool.UI.Helpers
                     }
                 }
 
-                logResult.AppendLine("  > Dosya kilitleri serbest býrakýlmasý bekleniyor (8 saniye)...");
+                logResult.AppendLine("  > Dosya kilitleri serbest bÄ±rakÄ±lmasÄ± bekleniyor (8 saniye)...");
                 await Task.Delay(8000, cancellationToken);
             }
             else if (anyKilled)
             {
-                logResult.AppendLine("  > Süreçlerin tamamen kapanmasý bekleniyor (5 saniye)...");
+                logResult.AppendLine("  > SÃ¼reÃ§lerin tamamen kapanmasÄ± bekleniyor (5 saniye)...");
                 await Task.Delay(5000, cancellationToken);
             }
             else
             {
-                logResult.AppendLine("  [Bilgi] Çalýþan iþlem bulunamadý.");
+                logResult.AppendLine("  [Bilgi] Ã‡alÄ±ÅŸan iÅŸlem bulunamadÄ±.");
             }
 
             return anyKilled;
