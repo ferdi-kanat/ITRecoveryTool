@@ -2,313 +2,261 @@
 
 ![.NET](https://img.shields.io/badge/.NET-8.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![License](https://img.shields.io/badge/license-MIT-green)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-A powerful Windows desktop application designed to diagnose and repair common issues with Microsoft Teams and Outlook applications. This tool automates the cleanup of cache files, configuration resets, and process management to resolve performance issues and application crashes.
+A Windows desktop application for repairing common Microsoft Teams and Outlook problems. It stops the related processes, deletes cache and selected configuration files, and starts the application again.
 
-## ?? Features
+The window text is Turkish. The title bar reads **IT Recovery Tool v1.0**.
 
-### Microsoft Teams Recovery
-- **Process Management**: Safely terminates Teams and related processes (ms-teams, msedgewebview2, msedge)
-- **Cache Cleanup**: Removes corrupted cache files from both New Teams and Legacy Teams
-- **WebView2 Cleanup**: Clears WebView2 cache that can cause rendering issues
-- **Configuration Reset**: Removes settings.json and desktop-config.json for fresh start
-- **Credential Management**: Optional Office/Teams identity cache clearing
-- **Network Reset**: Optional DNS cache flush
-- **Health Check**: Verifies application launch and responsiveness after recovery
+## Features
 
-### Outlook Recovery
-- **Dual Mode Support**: 
-  - Classic Outlook (launches in Safe Mode)
-  - New Outlook for Windows (standard launch)
-- **Selective Cleanup**: 
-  - Classic: Cleans cache while preserving OST/PST data files
-  - New: Comprehensive cleanup including WebView2 components
-- **Configuration Reset**: Removes navigation pane settings and corrupted config files
-- **Process Tree Termination**: Intelligently kills Outlook and related Office processes
-- **Credential Management**: Clears Office identity cache if needed
-- **Profile Protection**: Preserves email data files (OST/PST) for data safety
+### Microsoft Teams recovery
 
-## ?? Quick Start
+- **Process stop**: `ms-teams`, `Teams`, `msteamsupdate`, `msedgewebview2`, and `msedge`
+- **Cache cleanup**: New Teams cache and the legacy Teams cache
+- **WebView2 cleanup**: Teams Meeting Add-in WebView2 data, and the shared Edge WebView cache at `EBWebView`
+- **Configuration reset**: `settings.json`, `desktop-config.json`, and `logs.txt`
+- **Office identity cleanup**: optional deletion of subkeys under the selected user's `Software\Microsoft\Office\16.0\Common\Identity\Identities` key, when that user's registry hive is loaded
+- **DNS flush**: optional `ipconfig /flushdns`
+- **Relaunch**: starts Teams with the `msteams:` protocol, then waits up to 30 seconds for an `ms-teams` process that is responding
+
+### Outlook recovery
+
+- **Two modes**, chosen in the window. **New Outlook (Önerilen)** is selected by default.
+  - Classic Outlook starts with `outlook.exe /safe` and is checked for up to 15 seconds (`outlook`)
+  - New Outlook starts with `explorer.exe shell:AppsFolder\Microsoft.OutlookForWindows_8wekyb3d8bbwe!Microsoft.OutlookforWindows` and is checked for up to 25 seconds (`olk`)
+- **Cache cleanup**:
+  - Classic: RoamCache, Forms, Offline Address Books, temp files, and Outlook logging
+  - New: the New Outlook package cache and its WebView2 data, plus the same temp and logging folders
+- **Configuration reset** (classic only): every `*.xml` and `*.dat` file in the roaming Outlook folder, including `outcmd.dat`
+- **Process stop**: `olk`, `outlook`, `OfficeC2RClient`, `msedgewebview2`, and `msedge`
+- **Office identity cleanup**: the same Office 16.0 identity keys, when the option is checked
+- **Mail data**: OST and PST files stay in `AppData\Local\Microsoft\Outlook`. That directory is not one of the deleted folders
+
+Teams recovery and Outlook recovery both stop `msedge` and `msedgewebview2`.
+
+## Quick start
 
 ### Prerequisites
-- Windows 10/11
-- .NET 8.0 Runtime
-- Administrator privileges (required for process termination and file cleanup)
 
-### Installation
+- Windows 10 or Windows 11
+- .NET 8 SDK to build, and the .NET 8 Desktop Runtime to run the built app
+- Administrator rights. `app.manifest` requests `requireAdministrator`. If the process is not elevated, startup shows **Yetki Hatası** and exits
 
-1. **Download the latest release** from the [Releases](https://github.com/ferdi-kanat/ITRecoveryTool/releases) page
-2. **Extract** the files to your preferred location
-3. **Run as Administrator**: Right-click `ITRecoveryTool.UI.exe` ? "Run as administrator"
+### Install
 
-### Building from Source
+This repository has no published release binaries. Build from source and run `ITRecoveryTool.UI.exe`.
+
+### Build and run
 
 ```bash
-# Clone the repository
 git clone https://github.com/ferdi-kanat/ITRecoveryTool.git
 cd ITRecoveryTool
 
-# Build the solution
-dotnet build ITRecoveryTool.UI/ITRecoveryTool.UI.csproj -c Release
+dotnet restore ITRecoveryTool.sln
+dotnet build ITRecoveryTool.sln -c Release
+```
 
-# Run the application
+On Windows the executable is:
+
+```text
+ITRecoveryTool.UI\bin\Release\net8.0-windows\ITRecoveryTool.UI.exe
+```
+
+Start that file and accept the UAC prompt. From an elevated command prompt you can also run:
+
+```bash
 dotnet run --project ITRecoveryTool.UI/ITRecoveryTool.UI.csproj
 ```
 
-## ?? Usage
+`dotnet run` from a normal terminal fails, because the child process does not get a UAC prompt of its own.
 
-### Teams Recovery
+Pushes to `master` and pull requests run this restore and Release build on `windows-latest`. See [.github/workflows/build.yml](.github/workflows/build.yml).
 
-1. **Launch the application** with administrator privileges
-2. **Select target user** from the dropdown (automatically detects Windows user profiles)
-3. **Configure options**:
-   - ?? Clear Credentials: Removes Office/Teams identity cache
-   - ?? Reset Network: Flushes DNS cache
-4. **Click "Fix Teams"** button
-5. **Monitor progress** in the log window
-6. Teams will automatically launch after cleanup
+## Usage
 
-### Outlook Recovery
+1. Start the application as administrator.
+2. Pick a profile under **İşlem Yapılacak Kullanıcı**. The list is the directories in `C:\Users`, excluding `Public`, `Default`, `Default User`, and `All Users`.
+3. Optional checks under **Ekstra Onarımlar (Tüm Uygulamalar)**:
+   - **Giriş Sorunlarını Gider (Kimlik Bilgilerini Temizle)** removes Office identity registry keys for the selected user. That user's registry hive has to already be loaded, which is the usual case when the user is signed in.
+   - **Ağ Bağlantısını Onar (DNS Önbelleği Sıfırla)** runs `ipconfig /flushdns`.
+4. Click **Teams Onar**, or choose an Outlook mode and click **Outlook Onar**.
+5. The log box shows each step with a `[HH:mm:ss]` prefix. **İptal** appears while work is in progress and cancels the running operation.
+6. **Log Klasörünü Aç** opens `C:\ITRecoveryLogs`.
+7. After cleanup, the tool starts Teams or Outlook and records whether the process is responding.
 
-1. **Launch the application** with administrator privileges
-2. **Select target user** from the dropdown
-3. **Choose Outlook version**:
-   - ?? Classic Outlook: Opens in Safe Mode
-   - ?? New Outlook: Standard launch
-4. **Configure options**:
-   - ?? Clear Credentials: Removes Office identity cache
-   - ?? Reset Network: Flushes DNS cache
-5. **Click "Fix Outlook"** button
-6. **Monitor progress** in the log window
-7. Outlook will automatically launch after cleanup
+## Architecture
 
-### Operation Cancellation
+### Project structure
 
-- Click the **Cancel** button during operation to safely abort the recovery process
-- All operations support graceful cancellation
-
-## ??? Architecture
-
-### Project Structure
-
-```
+```text
 ITRecoveryTool/
-??? ITRecoveryTool.UI/
-?   ??? Forms/
-?   ?   ??? MainForm.cs              # Main UI form
-?   ?   ??? MainForm.Designer.cs     # UI designer file
-?   ??? Services/
-?   ?   ??? TeamsService.cs          # Teams recovery logic
-?   ?   ??? OutlookService.cs        # Outlook recovery logic
-?   ??? Helpers/
-?   ?   ??? ProcessManager.cs        # Process tree management with WMI
-?   ?   ??? ProcessKillingHelper.cs  # Shared process termination logic
-?   ?   ??? FileSystemManager.cs     # Retry-based file/directory operations
-?   ?   ??? DirectoryCleanupHelper.cs # Shared cleanup operations
-?   ?   ??? ProcessHelper.cs         # Process launching utilities
-?   ?   ??? HealthCheckHelper.cs     # Application health verification
-?   ?   ??? RegistryHelper.cs        # Registry operations for credentials
-?   ?   ??? SystemRepairHelper.cs    # Network/DNS utilities
-?   ?   ??? FileHelper.cs            # Path building utilities
-?   ?   ??? UserHelper.cs            # Windows user enumeration
-?   ?   ??? AdminHelper.cs           # Administrator privilege check
-?   ?   ??? Logger.cs                # Thread-safe buffered logging
-?   ??? Models/
-?   ?   ??? OperationResult.cs       # Result types and status enums
-?   ??? Program.cs                   # Application entry point
-??? README.md
-??? .gitignore
+├── ITRecoveryTool.sln
+├── README.md
+├── LICENSE
+├── .gitignore
+├── .gitattributes
+└── ITRecoveryTool.UI/
+    ├── ITRecoveryTool.UI.csproj
+    ├── Program.cs                 # Entry point, unhandled-exception logging
+    ├── app.manifest               # requireAdministrator
+    ├── ÖZET.md                    # Turkish feature summary
+    ├── Forms/
+    │   ├── MainForm.cs
+    │   ├── MainForm.Designer.cs
+    │   └── MainForm.resx
+    ├── Services/
+    │   ├── TeamsService.cs
+    │   └── OutlookService.cs
+    ├── Helpers/
+    │   ├── ProcessManager.cs       # One WMI query, then kill children before parents
+    │   ├── ProcessKillingHelper.cs
+    │   ├── FileSystemManager.cs    # Directory delete with retry
+    │   ├── DirectoryCleanupHelper.cs
+    │   ├── ProcessHelper.cs
+    │   ├── HealthCheckHelper.cs
+    │   ├── RegistryHelper.cs
+    │   ├── SystemRepairHelper.cs   # ipconfig /flushdns
+    │   ├── FileHelper.cs           # C:\Users\<user>\... paths
+    │   ├── UserHelper.cs
+    │   ├── AdminHelper.cs
+    │   └── Logger.cs
+    └── Models/
+        └── OperationResult.cs
 ```
 
-### Design Patterns
+### How the code is split
 
-- **Service Layer**: Encapsulates recovery workflows for Teams and Outlook
-- **Helper Classes**: Provide reusable utilities following Single Responsibility Principle
-- **Shared Helpers**: Eliminate code duplication (DirectoryCleanupHelper, ProcessKillingHelper)
-- **Factory Pattern**: ProcessActionResult creation methods
-- **Async/Await**: Non-blocking UI during long-running operations
-- **Cancellation Tokens**: Graceful operation cancellation support
+- `TeamsService` and `OutlookService` own the recovery steps for each application
+- `DirectoryCleanupHelper` and `ProcessKillingHelper` are shared by both services
+- `ProcessActionResult` has `CreateSuccess`, `CreatePartialSuccess`, `CreateFailure`, `CreateWarning`, and `CreateSkipped`
+- The button handlers run the services asynchronously and pass a cancellation token
 
-### Key Technologies
+### Stack
 
-- **WinForms**: Windows desktop UI framework
-- **.NET 8**: Modern .NET runtime with C# 12 features
-- **WMI (System.Management)**: Process tree querying and management
-- **Async Programming**: Responsive UI with background operations
-- **Thread-Safe Logging**: Buffered logging with auto-flush
+- WinForms, `net8.0-windows`
+- C# 12 collection expressions for the process-name lists
+- `System.Management` 10.0.1 (`Win32_Process` parent and process ids)
+- File logging with a 10-line buffer and a 5-second flush
 
-## ?? Technical Highlights
+## Technical notes
 
-### Performance Optimizations
+- Process trees come from a single `SELECT ProcessID, ParentProcessID FROM Win32_Process` query. Children are killed before the parent
+- A success result from the first pass, including "this process is not running", is followed by a 5 second wait. A failure or partial success runs `taskkill /F /IM <name>.exe /T` and then waits 8 seconds
+- Directory deletion tries 3 times. After an access-denied error it clears read-only attributes and waits `attempt * 1000` milliseconds (1 second, then 2 seconds). Other IO failures, including a locked file, use the same wait and leave attributes unchanged
+- Office identity cleanup opens `HKEY_USERS\<SID>\Software\Microsoft\Office\16.0\Common\Identity\Identities` once and deletes its subkeys
 
-1. **Single WMI Query**: Build complete process tree with one query (~90% faster than per-process queries)
-2. **Dictionary Optimization**: Use `TryGetValue` instead of `ContainsKey` + indexer (50% faster lookups)
-3. **Registry Optimization**: Single registry access instead of check-then-modify (50% reduction in I/O)
-4. **Single-Pass Enumeration**: Clear read-only attributes in one filesystem traversal
-5. **Buffered Logging**: Reduces disk I/O with time-based and size-based flush strategies
+## Cleaned paths
 
-### Reliability Features
-
-1. **Retry Logic**: Automatic retries with exponential backoff for file operations
-2. **Process Tree Termination**: Kills child processes before parents (prevents orphans)
-3. **Resource Management**: Proper disposal patterns for Process, Registry, and file handles
-4. **Exception Handling**: Comprehensive error handling with detailed logging
-5. **Deadlock Prevention**: Correct stream reading order in process execution
-6. **Read-Only Clearing**: Automatically removes read-only attributes before deletion
-
-### Code Quality
-
-- ? **Zero Code Duplication**: Shared helpers eliminate redundant code
-- ? **Comprehensive Logging**: All operations logged with timestamps and severity
-- ? **XML Documentation**: All public methods documented
-- ? **Cancellation Support**: All async operations respect cancellation tokens
-- ? **Build Status**: Zero warnings, zero errors
-- ? **DRY Principle**: Single source of truth for common operations
-
-## ?? Cleaned Paths
+Paths are built as `C:\Users\<user>\` plus the suffix below. `<user>` is the profile selected in the window, which can differ from the administrator account running the tool.
 
 ### Microsoft Teams
 
-| Path Type | Location |
-|-----------|----------|
-| New Teams Cache | `%LocalAppData%\Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams` |
-| Legacy Teams Cache | `%AppData%\Microsoft\Teams\Cache` |
-| Legacy Teams AppData | `%AppData%\Microsoft\Teams` |
-| WebView2 Teams | `%LocalAppData%\Microsoft\TeamsMeetingAddin\WebView2` |
-| WebView2 General | `%LocalAppData%\Microsoft\EdgeWebView\EBWebView` |
-| Teams Logs | `%AppData%\Microsoft\Teams\Logs` |
-| Teams GPU Cache | `%AppData%\Microsoft\Teams\GPUCache` |
-| Config Files | `settings.json`, `desktop-config.json`, `logs.txt` |
+| What is removed | Location under `C:\Users\<user>\` |
+| --- | --- |
+| New Teams cache | `AppData\Local\Packages\MSTeams_8wekyb3d8bbwe\LocalCache\Microsoft\MSTeams` |
+| Legacy Teams cache | `AppData\Roaming\Microsoft\Teams\Cache` |
+| Legacy Teams roaming folder | `AppData\Roaming\Microsoft\Teams` |
+| Teams Meeting Add-in WebView2 | `AppData\Local\Microsoft\TeamsMeetingAddin\WebView2` |
+| Edge WebView cache | `AppData\Local\Microsoft\EdgeWebView\EBWebView` |
+| Teams logs | `AppData\Roaming\Microsoft\Teams\Logs` |
+| Teams GPU cache | `AppData\Roaming\Microsoft\Teams\GPUCache` |
+| Config files | `settings.json`, `desktop-config.json`, and `logs.txt` in `AppData\Roaming\Microsoft\Teams` |
 
-### Microsoft Outlook
+The legacy roaming folder is its own delete. Cache, logs, GPU cache, and those three config files live under it, and the service also targets them by name.
 
-#### Classic Outlook
-| Path Type | Location |
-|-----------|----------|
-| RoamCache | `%LocalAppData%\Microsoft\Outlook\RoamCache` |
-| Forms Cache | `%LocalAppData%\Microsoft\Forms` |
-| Offline Address Books | `%LocalAppData%\Microsoft\Outlook\Offline Address Books` |
-| Temp Files | `%LocalAppData%\Microsoft\Outlook\Temp` |
-| Logs | `%LocalAppData%\Temp\Outlook Logging` |
-| Config Files | `*.xml`, `*.dat`, `outcmd.dat` in `%AppData%\Microsoft\Outlook` |
+### Classic Outlook
 
-#### New Outlook
-| Path Type | Location |
-|-----------|----------|
-| New Outlook Cache | `%LocalAppData%\Packages\Microsoft.OutlookForWindows_8wekyb3d8bbwe\LocalCache\Microsoft\Outlook` |
-| New Outlook AppData | `%LocalAppData%\Packages\Microsoft.OutlookForWindows_8wekyb3d8bbwe\LocalCache` |
-| WebView2 Cache | `%LocalAppData%\Packages\Microsoft.OutlookForWindows_8wekyb3d8bbwe\LocalCache\Microsoft\EdgeWebView` |
-| WebView2 General | `%LocalAppData%\Microsoft\EdgeWebView\EBWebView\Microsoft.OutlookForWindows` |
+| What is removed | Location under `C:\Users\<user>\` |
+| --- | --- |
+| RoamCache | `AppData\Local\Microsoft\Outlook\RoamCache` |
+| Forms cache | `AppData\Local\Microsoft\Forms` |
+| Offline Address Books | `AppData\Local\Microsoft\Outlook\Offline Address Books` |
+| Temp files | `AppData\Local\Microsoft\Outlook\Temp` |
+| Logs | `AppData\Local\Temp\Outlook Logging` |
+| Config files | `*.xml`, `*.dat`, and `outcmd.dat` in `AppData\Roaming\Microsoft\Outlook` |
 
-**?? Protected**: OST/PST data files are preserved for data safety
+### New Outlook
 
-## ?? Security & Safety
+| What is removed | Location under `C:\Users\<user>\` |
+| --- | --- |
+| New Outlook cache | `AppData\Local\Packages\Microsoft.OutlookForWindows_8wekyb3d8bbwe\LocalCache\Microsoft\Outlook` |
+| New Outlook local cache | `AppData\Local\Packages\Microsoft.OutlookForWindows_8wekyb3d8bbwe\LocalCache` |
+| New Outlook WebView2 | `AppData\Local\Packages\Microsoft.OutlookForWindows_8wekyb3d8bbwe\LocalCache\Microsoft\EdgeWebView` |
+| Outlook WebView2 data | `AppData\Local\Microsoft\EdgeWebView\EBWebView\Microsoft.OutlookForWindows` |
+| Temp files | `AppData\Local\Microsoft\Outlook\Temp` |
+| Logs | `AppData\Local\Temp\Outlook Logging` |
 
-### Administrator Requirements
-The tool requires administrator privileges to:
-- Terminate system processes (Teams, Outlook, Office components)
-- Delete files in protected directories
-- Access registry for credential clearing
-- Flush DNS cache
+Outlook data files (OST and PST) are left in `AppData\Local\Microsoft\Outlook`.
 
-### Data Protection
-- **OST/PST Files**: Email data files are explicitly protected in Classic Outlook mode
-- **Selective Cleanup**: Only cache and temporary files are removed
-- **No Data Loss**: Application data remains intact
-- **Backup Recommendation**: While safe, always maintain regular backups
+## Security and safety
 
-### Process Safety
-- **Graceful Termination**: Attempts standard process kill before force termination
-- **Health Checks**: Verifies application launches successfully after recovery
-- **Cancellation Support**: Safe operation abort at any time
-- **Comprehensive Logging**: All actions logged to `C:\ITRecoveryLogs\` for audit trail
+The tool asks for administrator rights so it can:
 
-## ?? Logging
+- Stop Teams, Outlook, Edge, and WebView2 processes
+- Delete the cache folders above
+- Open the selected user's registry hive
+- Flush the DNS cache
 
-All operations are logged to: `C:\ITRecoveryLogs\Log_YYYY-MM-DD.txt`
+Identity cleanup deletes the subkeys of that Office 16.0 identities key. DNS repair runs `ipconfig /flushdns`.
 
-Log levels:
-- **INFO**: Normal operations and successful actions
-- **WARNING**: Non-critical issues (e.g., process already terminated)
-- **ERROR**: Failed operations with full exception details
+The first process stop uses `Process.Kill` on the WMI tree. A failed or partial result is followed by `taskkill /F /T`. Launch checks use `Process.Responding`. **İptal** cancels the token used by those steps. Actions are also written under `C:\ITRecoveryLogs`.
 
-Logs include:
-- Timestamp for each operation
-- User context
-- Operation results
-- Exception stack traces when errors occur
+## Logging
 
-## ?? Troubleshooting
+File logs: `C:\ITRecoveryLogs\Log_yyyy-MM-dd.txt`
 
-### "Access Denied" Errors
-**Solution**: Ensure the application is running as Administrator
+Levels written by `Logger` are `INFO`, `WARNING`, and `ERROR`. Error entries include the exception type, message, inner exception, and stack trace. The UI log is separate and is not written to that file by itself.
 
-### Processes Won't Terminate
-**Solution**: The tool automatically escalates to force termination after standard kill fails
+The file logger keeps up to 10 lines in memory and flushes on that threshold, every 5 seconds, and on shutdown.
 
-### Files Can't Be Deleted
-**Solution**: The tool automatically:
-1. Clears read-only attributes
-2. Retries with exponential backoff (3 attempts)
-3. Logs detailed error information
+## Troubleshooting
 
-### Application Won't Launch After Recovery
-**Possible causes**:
-- Antivirus blocking
-- Application not installed
-- User profile corruption
+### Access denied
 
-**Solution**: Check logs in `C:\ITRecoveryLogs\` for detailed error messages
+Run `ITRecoveryTool.UI.exe` and accept the administrator prompt. A non-elevated start stops at **Yetki Hatası**.
 
-## ?? Contributing
+### A process is still running
 
-Contributions are welcome! Please follow these guidelines:
+When the first kill fails or only part of the tree exits, the tool runs `taskkill /F /IM <name>.exe /T` and waits 8 seconds.
 
-1. **Fork** the repository
-2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes with clear messages
-4. **Push** to your branch
-5. **Open** a Pull Request
+### A folder cannot be deleted
 
-### Code Standards
-- Follow existing code style and conventions
-- Add XML documentation for public methods
-- Ensure all code compiles without warnings
-- Test thoroughly with both Teams and Outlook
+The delete is tried 3 times. An access-denied failure clears read-only attributes before the next try. The waits between tries are 1 second and then 2 seconds. The log records the failing path.
 
-## ?? License
+### Teams or Outlook does not come back
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The health check gives up after 30 seconds for Teams, 15 seconds for classic Outlook, and 25 seconds for New Outlook. The on-screen log still finishes, with a note that the first launch may ask for sign-in and settings again. Details are in `C:\ITRecoveryLogs`.
 
-## ?? Acknowledgments
+## Contributing
 
-- Microsoft Teams and Outlook recovery strategies based on official troubleshooting guides
-- WMI process management techniques for reliable process tree termination
-- Community feedback for feature requests and bug reports
+1. Fork the repository
+2. Create a branch (`git checkout -b feature/amazing-feature`)
+3. Commit with a message that says what changed
+4. Push the branch
+5. Open a pull request
 
-## ?? Support
+Match the existing style. Add XML comments on new public helpers, and build the solution before opening the pull request. Try both Teams and Outlook on a machine where those apps are installed.
 
-- **Issues**: [GitHub Issues](https://github.com/ferdi-kanat/ITRecoveryTool/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/ferdi-kanat/ITRecoveryTool/discussions)
+## License
 
-## ?? Version History
+MIT License. See [LICENSE](LICENSE). Copyright (c) 2026 Ferdi Kanat.
 
-### v2.0.0 (Current)
-- ? Major code optimization and refactoring
-- ? Added shared helper classes (DirectoryCleanupHelper, ProcessKillingHelper)
-- ?? Performance improvements (50% faster dictionary/registry operations)
-- ?? Fixed critical resource leaks and disposal issues
-- ?? Removed 300+ lines of duplicate code
-- ?? 33% reduction in service class size
+## Acknowledgments
 
-### v1.0.0
-- ?? Initial release
-- ? Teams recovery support
-- ? Outlook recovery support (Classic & New)
-- ? Process management with retry logic
-- ? Comprehensive logging system
+- Teams and Outlook cleanup paths follow Microsoft's published troubleshooting guidance for cache and safe-mode startup
+- Process trees use WMI so child processes are stopped before their parents
+
+## Support
+
+Report problems in [GitHub Issues](https://github.com/ferdi-kanat/ITRecoveryTool/issues).
+
+## Version
+
+The window title is **IT Recovery Tool v1.0**. `app.manifest` sets the assembly identity to `1.0.0.0`. The project file does not set `Version`, and there is no tagged release.
+
+The current source includes Teams recovery, classic and New Outlook recovery, shared cleanup and process-stop helpers, optional Office identity cleanup, DNS flush, cancellation, health checks, and file logging.
 
 ---
 
-**Made with ?? for IT Support Teams**
+Made for IT support teams.

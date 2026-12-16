@@ -1,4 +1,4 @@
-using ITRecoveryTool.UI.Helpers;
+ï»¿using ITRecoveryTool.UI.Helpers;
 using ITRecoveryTool.UI.Services;
 using System.Diagnostics;
 
@@ -19,17 +19,17 @@ namespace ITRecoveryTool.UI
 
         private void MainForm_Load(object sender, EventArgs e)
         {
-            // 1. Yetki Kontrolü
+            // 1. Yetki KontrolÃ¼
             if (!Helpers.AdminHelper.IsRunningAsAdmin())
             {
-                MessageBox.Show("Bu araç servisleri durdurmak ve dosya silmek için YÖNETÝCÝ yetkisi gerektirir.\n\n" +
-                        "Lütfen uygulamayý sað týklayýp 'Yönetici Olarak Çalýþtýr' seçeneði ile baþlatýn.",
-                        "Yetki Hatasý", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Bu araÃ§ servisleri durdurmak ve dosya silmek iÃ§in YÃ–NETÄ°CÄ° yetkisi gerektirir.\n\n" +
+                        "LÃ¼tfen uygulamayÄ± saÄŸ tÄ±klayÄ±p 'YÃ¶netici Olarak Ã‡alÄ±ÅŸtÄ±r' seÃ§eneÄŸi ile baÅŸlatÄ±n.",
+                        "Yetki HatasÄ±", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Application.Exit();
                 return;
             }
 
-            // 2. Kullanýcý Listesi Yükle
+            // 2. KullanÄ±cÄ± Listesi YÃ¼kle
             RefreshUserList();
         }
 
@@ -45,8 +45,8 @@ namespace ITRecoveryTool.UI
             }
             else
             {
-                WriteLog("Kullanýcý profilleri çekilemedi!");
-                Logger.LogError("Kullanýcý profilleri çekilemedi!");
+                WriteLog("KullanÄ±cÄ± profilleri Ã§ekilemedi!");
+                Logger.LogError("KullanÄ±cÄ± profilleri Ã§ekilemedi!");
             }
         }
 
@@ -55,7 +55,7 @@ namespace ITRecoveryTool.UI
             string? selectedUser = cmbUsers.SelectedItem?.ToString();
             if (string.IsNullOrEmpty(selectedUser))
             {
-                MessageBox.Show("Lütfen bir kullanýcý seçiniz.", "Uyarý", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("LÃ¼tfen bir kullanÄ±cÄ± seÃ§iniz.", "UyarÄ±", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -65,8 +65,8 @@ namespace ITRecoveryTool.UI
             SetUIEnabled(false);
             bool doClearCreds = chkClearCredentials.Checked;
             bool doNetReset = chkNetworkReset.Checked;
-            WriteLog($"{selectedUser} için Teams onarýmý baþlýyor...");
-            Logger.LogInfo($"Teams onarýmý baþlatýldý - Kullanýcý: {selectedUser}, ClearCreds: {doClearCreds}, NetReset: {doNetReset}");
+            WriteLog($"{selectedUser} iÃ§in Teams onarÄ±mÄ± baÅŸlÄ±yor...");
+            Logger.LogInfo($"Teams onarÄ±mÄ± baÅŸlatÄ±ldÄ± - KullanÄ±cÄ±: {selectedUser}, ClearCreds: {doClearCreds}, NetReset: {doNetReset}");
             if (doClearCreds) WriteLog("Bilgi: Kimlik bilgileri temizlenecek.");
 
             try
@@ -76,7 +76,7 @@ namespace ITRecoveryTool.UI
             }
             catch (OperationCanceledException)
             {
-                WriteLog("Ýþlem kullanýcý tarafýndan iptal edildi.");
+                WriteLog("Ä°ÅŸlem kullanÄ±cÄ± tarafÄ±ndan iptal edildi.");
                 Logger.LogWarning("Teams recovery cancelled by user");
             }
             catch (Exception ex)
@@ -95,7 +95,7 @@ namespace ITRecoveryTool.UI
             string? selectedUser = cmbUsers.SelectedItem?.ToString();
             if (string.IsNullOrEmpty(selectedUser))
             {
-                MessageBox.Show("Lütfen bir kullanýcý seçiniz.", "Uyarý", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("LÃ¼tfen bir kullanÄ±cÄ± seÃ§iniz.", "UyarÄ±", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -107,8 +107,8 @@ namespace ITRecoveryTool.UI
             bool useClassic = rbClassicOutlook.Checked;
             bool doClearCreds = chkClearCredentials.Checked;
             bool doNetReset = chkNetworkReset.Checked;
-            WriteLog($"{selectedUser} için {(useClassic ? "Klasik" : "New")} Outlook onarýmý baþlýyor...");
-            Logger.LogInfo($"Outlook onarýmý baþlatýldý - Kullanýcý: {selectedUser}, Classic: {useClassic}, ClearCreds: {doClearCreds}, NetReset: {doNetReset}");
+            WriteLog($"{selectedUser} iÃ§in {(useClassic ? "Klasik" : "New")} Outlook onarÄ±mÄ± baÅŸlÄ±yor...");
+            Logger.LogInfo($"Outlook onarÄ±mÄ± baÅŸlatÄ±ldÄ± - KullanÄ±cÄ±: {selectedUser}, Classic: {useClassic}, ClearCreds: {doClearCreds}, NetReset: {doNetReset}");
 
             try
             {
@@ -117,7 +117,7 @@ namespace ITRecoveryTool.UI
             }
             catch (OperationCanceledException)
             {
-                WriteLog("Ýþlem kullanýcý tarafýndan iptal edildi.");
+                WriteLog("Ä°ÅŸlem kullanÄ±cÄ± tarafÄ±ndan iptal edildi.");
                 Logger.LogWarning("Outlook recovery cancelled by user");
             }
             catch (Exception ex)
@@ -152,7 +152,7 @@ namespace ITRecoveryTool.UI
         {
             if (_cancellationTokenSource != null && !_cancellationTokenSource.IsCancellationRequested)
             {
-                WriteLog("Ýptal isteði gönderiliyor...");
+                WriteLog("Ä°ptal isteÄŸi gÃ¶nderiliyor...");
                 Logger.LogInfo("User requested operation cancellation");
                 _cancellationTokenSource.Cancel();
                 btnCancel.Enabled = false;
@@ -173,8 +173,8 @@ namespace ITRecoveryTool.UI
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Klasör açýlamadý: {ex.Message}");
-                Logger.LogError("Log klasörü açýlamadý", ex);
+                MessageBox.Show($"KlasÃ¶r aÃ§Ä±lamadÄ±: {ex.Message}");
+                Logger.LogError("Log klasÃ¶rÃ¼ aÃ§Ä±lamadÄ±", ex);
             }
         }
     }

@@ -1,4 +1,4 @@
-namespace ITRecoveryTool.UI
+ï»¿namespace ITRecoveryTool.UI
 {
     internal static class Program
     {
@@ -24,8 +24,8 @@ namespace ITRecoveryTool.UI
             {
                 Helpers.Logger.LogError("Fatal application error", ex);
                 MessageBox.Show(
-                    $"Kritik bir hata oluþtu:{Environment.NewLine}{ex.Message}{Environment.NewLine}{Environment.NewLine}" +
-                    $"Detaylar için log dosyasýna bakýnýz: {Helpers.Logger.GetLogFolderPath()}",
+                    $"Kritik bir hata oluÅŸtu:{Environment.NewLine}{ex.Message}{Environment.NewLine}{Environment.NewLine}" +
+                    $"Detaylar iÃ§in log dosyasÄ±na bakÄ±nÄ±z: {Helpers.Logger.GetLogFolderPath()}",
                     "Kritik Hata",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -41,7 +41,7 @@ namespace ITRecoveryTool.UI
         {
             Helpers.Logger.LogError("Unhandled UI thread exception", e.Exception);
             MessageBox.Show(
-                $"Beklenmeyen bir hata oluþtu:{Environment.NewLine}{e.Exception.Message}{Environment.NewLine}{Environment.NewLine}" +
+                $"Beklenmeyen bir hata oluÅŸtu:{Environment.NewLine}{e.Exception.Message}{Environment.NewLine}{Environment.NewLine}" +
                 $"Log: {Helpers.Logger.GetLogFolderPath()}",
                 "Hata",
                 MessageBoxButtons.OK,
